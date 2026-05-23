@@ -1,0 +1,113 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+datasource db {
+  provider = "postgresql"
+}
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+enum Role {
+  USER
+  ADMIN
+}
+
+enum WheelStatus {
+  CREATED      // Created by admin, awaiting timer or activation
+  ACTIVE       // Timer started, active and accepting joins
+  RUNNING      // Wheel is spinning/game in progress, joins closed
+  COMPLETED    // Last user remaining won, payouts processed
+  ABORTED      // Cancelled (e.g. less than 3 users), refunds processed
+}
+
+enum ParticipantStatus {
+  ALIVE
+  ELIMINATED
+}
+
+enum TransactionType {
+  DEPOSIT
+  ENTRY_FEE
+  REFUND
+  WINNER_PAYOUT
+  ADMIN_PAYOUT
+}
+
+model User {
+  id             String         @id @default(uuid())
+  username       String         @unique
+  email          String         @unique
+  password       String
+  role           Role           @default(USER)
+  balance        Decimal        @default(1000.00) @db.Decimal(12, 2)
+  createdAt      DateTime       @default(now())
+  updatedAt      DateTime       @updatedAt
+  
+  participants   Participant[]
+  transactions   Transaction[]
+
+  @@index([email])
+  @@index([username])
+}
+
+model Wheel {
+  id               String         @id @default(uuid())
+  status           WheelStatus    @default(CREATED)
+  entryFee         Decimal        @db.Decimal(12, 2)
+  winnerPool       Decimal        @default(0.00) @db.Decimal(12, 2)
+  adminPool        Decimal        @default(0.00) @db.Decimal(12, 2)
+  appPool          Decimal        @default(0.00) @db.Decimal(12, 2)
+  
+  // Snapshotted percentages configured at the time of wheel creation
+  winnerPercent    Decimal        @db.Decimal(5, 2)
+  adminPercent     Decimal        @db.Decimal(5, 2)
+  appPercent       Decimal        @db.Decimal(5, 2)
+
+  createdAt        DateTime       @default(now())
+  updatedAt        DateTime       @updatedAt
+  
+  participants     Participant[]
+  transactions     Transaction[]
+}
+
+model Participant {
+  id               String            @id @default(uuid())
+  wheelId          String
+  userId           String
+  status           ParticipantStatus @default(ALIVE)
+  eliminatedAt     DateTime?
+  eliminationOrder Int?              // Track when player was eliminated (e.g. 1st, 2nd, etc.)
+  joinedAt         DateTime          @default(now())
+  
+  wheel            Wheel             @relation(fields: [wheelId], references: [id], onDelete: Cascade)
+  user             User              @relation(fields: [userId], references: [id], onDelete: Restrict)
+
+  @@unique([wheelId, userId])       // Ensures a user joins a specific wheel only once
+  @@index([wheelId])
+  @@index([userId])
+}
+
+model Transaction {
+  id             String          @id @default(uuid())
+  userId         String
+  wheelId        String?
+  type           TransactionType
+  amount         Decimal         @db.Decimal(12, 2)
+  reference      String?         // E.g., "Entry fee deduction for Wheel #abc"
+  createdAt      DateTime        @default(now())
+
+  user           User            @relation(fields: [userId], references: [id], onDelete: Restrict)
+  wheel          Wheel?          @relation(fields: [wheelId], references: [id], onDelete: SetNull)
+
+  @@index([userId])
+  @@index([wheelId])
+}
+
+model SystemSetting {
+  key            String          @id
+  value          String
+  description    String?
+  updatedAt      DateTime        @updatedAt
+}

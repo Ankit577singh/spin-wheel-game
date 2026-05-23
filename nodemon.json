@@ -1,0 +1,6 @@
+{
+  "watch": ["src"],
+  "ext": "js,json",
+  "ignore": ["node_modules", "src/generated", "prisma/migrations", "C:\\Users\\ankit\\.gemini\\antigravity"],
+  "delay": "1"
+}
