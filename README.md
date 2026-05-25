@@ -6,7 +6,7 @@ Players join stateful game lobbies using virtual coins. Once the lobby timer com
 
 ---
 
-## 🛠️ Technology Stack
+##  Technology Stack
 * **Runtime**: Node.js (CommonJS)
 * **Web Framework**: Express (v5)
 * **Real-Time Communication**: Socket.IO (v4)
@@ -16,7 +16,7 @@ Players join stateful game lobbies using virtual coins. Once the lobby timer com
 
 ---
 
-## 🚀 Features
+##  Features
 * **Pessimistic Row-Locking Transactions**: Wallet debits, coin splits, and winner payouts are secured using raw PostgreSQL `SELECT ... FOR UPDATE` locks within atomic transactions to prevent double-spending.
 * **Stateful Real-Time Timers**: Countdown timers and elimination loops are managed in-memory using highly efficient JS closure maps, keeping DB operations separate from high-frequency clock ticks.
 * **Robust Authentication Handshake**: Secure JWT validation guards the REST API routes and authenticates Socket.IO connections directly at the WS handshake layer.
@@ -51,7 +51,7 @@ NODE_ENV=development
 DATABASE_URL="postgresql://postgres:password@localhost:5432/spin_game"
 
 # JWT Secret Configuration
-JWT_SECRET="your-super-secure-long-jwt-signing-secret"
+JWT_SECRET="[ENCRYPTION_KEY]"
 JWT_EXPIRES_IN="7d"
 
 # Game configuration settings (seconds)

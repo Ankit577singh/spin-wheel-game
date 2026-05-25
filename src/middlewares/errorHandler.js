@@ -1,14 +1,9 @@
 const ApiError = require("../utils/apiError");
 const env = require("../config/env");
 
-/**
- * Global centralized error-handling middleware.
- * Formats errors uniformly before sending to client and prevents stack trace leakage in production.
- */
+
 const errorHandler = (err, req, res, next) => {
   let error = err;
-
-  // If the error is not an instance of the custom ApiError, standardize it
   if (!(error instanceof ApiError)) {
     const statusCode = error.statusCode || (error.name === "ValidationError" ? 400 : 500);
     const message = error.message || "Something went wrong on the server";

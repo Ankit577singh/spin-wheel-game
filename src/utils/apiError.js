@@ -1,22 +1,23 @@
-/**
- * Custom Error class for handling HTTP/API errors.
- * Extends the native JavaScript Error object.
- */
-class ApiError extends Error {
-  constructor(statusCode, message, errors = [], stack = "") {
-    super(message);
-    this.statusCode = statusCode;
-    this.data = null;
-    this.message = message;
-    this.success = false;
-    this.errors = errors;
+function ApiError(statusCode, message, errors = [], stack = "") {
+  const instance = new Error(message);
+  Object.setPrototypeOf(instance, ApiError.prototype);
 
-    if (stack) {
-      this.stack = stack;
-    } else {
-      Error.captureStackTrace(this, this.constructor);
-    }
+  instance.statusCode = statusCode;
+  instance.data = null;
+  instance.message = message;
+  instance.success = false;
+  instance.errors = errors;
+
+  if (stack) {
+    instance.stack = stack;
+  } else {
+    Error.captureStackTrace(instance, ApiError);
   }
+
+  return instance;
 }
+
+Object.setPrototypeOf(ApiError.prototype, Error.prototype);
+ApiError.prototype.name = "ApiError";
 
 module.exports = ApiError;

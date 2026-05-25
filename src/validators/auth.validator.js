@@ -1,8 +1,6 @@
 const { z } = require("zod");
 
-/**
- * Validation rules for user signup requests.
- */
+
 const signupSchema = z.object({
   username: z
     .string()
@@ -23,9 +21,7 @@ const signupSchema = z.object({
     .regex(/[^A-Za-z0-9]/, { message: "Password must contain at least one special character" }),
 });
 
-/**
- * Validation rules for user login requests.
- */
+
 const loginSchema = z.object({
   email: z
     .string()

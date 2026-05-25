@@ -4,14 +4,9 @@ const env = require("../config/env");
 const ApiError = require("../utils/apiError");
 const asyncHandler = require("../utils/asyncHandler");
 
-/**
- * Authentication check middleware.
- * Verifies Bearer tokens and attaches the verified user record to the request.
- */
 const protect = asyncHandler(async (req, res, next) => {
   let token;
 
-  // 1. Check if Authorization header exists and has the correct prefix
   if (req.headers.authorization && req.headers.authorization.startsWith("Bearer")) {
     token = req.headers.authorization.split(" ")[1];
   }
@@ -21,10 +16,8 @@ const protect = asyncHandler(async (req, res, next) => {
   }
 
   try {
-    // 2. Decode and verify JWT
     const decoded = jwt.verify(token, env.JWT_SECRET);
 
-    // 3. Query PostgreSQL to ensure the user still exists in database
     const user = await prisma.user.findUnique({
       where: { id: decoded.id },
     });
@@ -33,10 +26,9 @@ const protect = asyncHandler(async (req, res, next) => {
       throw new ApiError(401, "The user belonging to this token no longer exists.");
     }
 
-    // 4. Attach safe user information to req context for downstream routers
     const { password: _, ...safeUser } = user;
     req.user = safeUser;
-    
+
     return next();
   } catch (error) {
     if (error.name === "TokenExpiredError") {
@@ -46,11 +38,7 @@ const protect = asyncHandler(async (req, res, next) => {
   }
 });
 
-/**
- * Role authorization guard.
- * Restricts access to specific system roles (e.g. ADMIN only).
- * @param {...String} roles - List of allowed roles
- */
+
 const restrictTo = (...roles) => {
   return (req, res, next) => {
     if (!req.user) {

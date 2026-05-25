@@ -16,7 +16,7 @@ const adapter = new PrismaPg(pool);
 const prisma = new PrismaClient({ adapter });
 
 async function main() {
-  console.log("🌱 Start seeding database...");
+  console.log(" Start seeding database...");
 
   // 1. SEED SYSTEM SETTINGS
   const settings = [
@@ -37,7 +37,7 @@ async function main() {
     },
   ];
 
-  console.log("⚙️ Seeding system settings...");
+  console.log(" Seeding system settings...");
   for (const setting of settings) {
     await prisma.systemSetting.upsert({
       where: { key: setting.key },
@@ -89,12 +89,12 @@ async function main() {
     });
   }
 
-  console.log("✅ Seeding completed successfully!");
+  console.log(" Seeding completed successfully!");
 }
 
 main()
   .catch((e) => {
-    console.error("❌ Error during seeding:", e);
+    console.error(" Error during seeding:", e);
     process.exit(1);
   })
   .finally(async () => {

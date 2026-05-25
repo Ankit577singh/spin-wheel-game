@@ -1,8 +1,5 @@
 const { z } = require("zod");
 
-/**
- * Validation rules for creating a Spin Wheel.
- */
 const createWheelSchema = z.object({
   entryFee: z
     .number({ required_error: "Entry fee is required" })
